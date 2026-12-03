@@ -704,16 +704,30 @@ function toggleFavorite(track){
 function updateNowLike(){$("nowLike").classList.toggle("liked",!!currentTrack&&favorites.has(currentTrack.url));$("nowLike").textContent=currentTrack&&favorites.has(currentTrack.url)?"♥":"♡";}
 function syncNowPlaying(){
   if(!currentTrack)return;
+
   $("nowTitle").textContent=currentTrack.title;
   $("nowArtist").textContent=currentTrack.artist;
-  $("nowArt").textContent="♫";
+
   updateNowLike();
+
   const open=$("lyricsView").classList.contains("open");
-  if(open)updateLyricsView();
-  else if(currentTrack.cover)setLyricsCover(currentTrack.cover);
-  else {const requestedUrl=currentTrack.url;fetchTrackInfo(currentTrack).then(info=>{if(currentTrack&&currentTrack.url===requestedUrl&&info.cover){$("nowArt").innerHTML=`<img src="${escapeHTML(info.cover)}" alt="">`;}}).catch(()=>{});}
-}
-function playTrack(track,addHistory=true){
+
+  if(currentTrack.cover){
+    setLyricsCover(currentTrack.cover);
+  }else{
+    setLyricsCover(null);
+
+    const requestedUrl=currentTrack.url;
+
+    fetchTrackInfo(currentTrack).then(info=>{
+      if(currentTrack && currentTrack.url===requestedUrl && info.cover){
+        setLyricsCover(info.cover);
+      }
+    }).catch(()=>{});
+  }
+
+  if(open) updateLyricsView();
+}function playTrack(track,addHistory=true){
   if(!track?.url){toast("This track has no audio URL");return;}
   currentTrack=track;
   const trackUrl=track.url;
