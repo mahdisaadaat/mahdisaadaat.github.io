@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101014">
+<title>NOIR — Music Player</title>
+<style>
+:root{--bg:#0d0d10;--panel:#17171c;--panel2:#202027;--text:#f7f7fa;--muted:#92929d;--line:#2b2b33;--accent:#fa315b;--accent2:#ff6b7f;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#30202b 0,transparent 36%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;color:inherit;border:0;background:none}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh;padding-bottom:112px}
+.sidebar{padding:30px 18px 24px;border-right:1px solid var(--line);background:#101014aa}
+.brand{display:flex;align-items:center;gap:11px;padding:0 12px 34px;font-size:19px;font-weight:800;letter-spacing:2px}.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#ff7187,#d7194c);display:grid;place-items:center;box-shadow:0 8px 24px #fa315b44}
+.nav-label{color:#777782;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:0 12px;margin:18px 0 9px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:13px;padding:11px 12px;color:#a6a6b0;border-radius:11px;text-align:left;font-size:13px;transition:.2s}.nav-btn:hover,.nav-btn.active{background:#272027;color:white}.nav-btn.active .nav-icon{color:var(--accent)}
+.nav-icon{width:18px;text-align:center;font-size:17px}.side-playlist{display:flex;align-items:center;gap:10px;padding:8px 12px;color:#a6a6b0;font-size:12px;cursor:pointer;border-radius:9px}.side-playlist:hover{background:#222228;color:white}.playlist-dot{width:8px;height:8px;border-radius:3px;background:var(--accent)}
+.sidebar-bottom{position:sticky;top:calc(100vh - 70px);margin-top:42px;padding:14px 12px;color:#686873;font-size:11px;line-height:1.6}
+.main{min-width:0;padding:34px clamp(20px,4vw,60px) 40px;max-width:1500px;width:100%;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:32px}.crumb{font-size:12px;color:var(--muted)}.crumb b{color:#eee;font-weight:600}
+.search{width:min(310px,45vw);position:relative}.search input{width:100%;border:1px solid var(--line);background:#17171c;color:white;border-radius:12px;padding:11px 14px 11px 38px;font-size:12px}.search span{position:absolute;left:13px;top:9px;color:#85858f}
+.hero{position:relative;overflow:hidden;border:1px solid #ffffff0d;border-radius:24px;min-height:255px;padding:32px;display:flex;align-items:end;background:linear-gradient(100deg,#321a2a 0%,#21151f 50%,#17151d 100%);margin-bottom:34px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(1px);pointer-events:none}.hero:before{width:330px;height:330px;right:9%;top:-120px;background:radial-gradient(circle at 35% 35%,#ff8b9c,#c42152 36%,#641b3b 68%,transparent 69%);opacity:.85;box-shadow:0 0 100px #fa315b33}.hero:after{width:240px;height:240px;right:1%;bottom:-180px;background:#fa315b55;filter:blur(55px)}
+.hero-copy{position:relative;z-index:1;max-width:520px}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#ff9eae;font-weight:800}.hero h1{font-size:clamp(34px,5vw,58px);letter-spacing:-2.5px;line-height:.98;margin:12px 0}.hero p{color:#c3b4bd;font-size:13px;line-height:1.6;margin:0 0 20px}.primary{background:var(--accent);padding:11px 18px;border-radius:30px;font-weight:700;font-size:12px;box-shadow:0 7px 22px #fa315b33}.primary:hover{background:#ff4d70;transform:translateY(-1px)}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:0 0 16px}.section-head h2{font-size:20px;letter-spacing:-.5px;margin:0}.section-head p{margin:5px 0 0;color:var(--muted);font-size:11px}.subtle{font-size:11px;color:var(--muted)}
+.album-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:38px}
+.album{min-width:0;cursor:pointer}.cover{aspect-ratio:1;border-radius:15px;overflow:hidden;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#40202e,#16151d);box-shadow:0 10px 24px #0005}.cover:before{content:"";position:absolute;width:70%;height:70%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb0bd,#e32b59 36%,#5b1639 70%);filter:blur(.2px);box-shadow:0 0 40px #ff315b44}.cover.c2{background:linear-gradient(135deg,#182b36,#12141b)}.cover.c2:before{background:radial-gradient(circle at 35% 30%,#b1e3d6,#2b8c85 40%,#142e3a 72%)}.cover.c3{background:linear-gradient(135deg,#312a48,#14131b)}.cover.c3:before{background:radial-gradient(circle at 35% 30%,#d4b8ff,#7354bd 40%,#30214d 72%)}.cover.c4{background:linear-gradient(135deg,#423522,#17151b)}.cover.c4:before{background:radial-gradient(circle at 35% 30%,#ffe4a0,#c67b32 40%,#57351f 72%)}.cover-glyph{position:relative;z-index:1;font-size:35px;font-weight:200;color:#fff9;text-shadow:0 2px 12px #0008}.album h3{font-size:12px;margin:10px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.album p{font-size:10px;color:var(--muted);margin:0}
+.track-section{margin-top:4px}.track-list{border-top:1px solid var(--line)}.track{display:grid;grid-template-columns:34px minmax(0,1fr) 42px 32px;align-items:center;gap:12px;padding:10px 9px;border-bottom:1px solid #25252c;transition:.15s;border-radius:8px}.track:hover,.track.playing{background:#1d1b22}.track-num{font-size:11px;color:#777782;text-align:center}.track.playing .track-num{color:var(--accent)}.track-info{min-width:0}.track-title{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-artist{font-size:10px;color:var(--muted);margin-top:4px}.track-duration{font-size:10px;color:#888894;text-align:right}.track-actions{display:flex;justify-content:center;gap:5px}.mini-btn{font-size:15px;color:#85858f;padding:5px}.mini-btn:hover,.mini-btn.liked{color:var(--accent)}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:12px}
+.player{position:fixed;z-index:10;bottom:0;left:0;right:0;min-height:92px;background:#18181eF2;border-top:1px solid #34343b;backdrop-filter:blur(24px);display:grid;grid-template-columns:minmax(180px,1fr) minmax(260px,1.4fr) minmax(180px,1fr);align-items:center;gap:20px;padding:12px 26px}
+.now{display:flex;align-items:center;gap:12px;min-width:0}.now-art{width:54px;height:54px;border-radius:9px;background:linear-gradient(135deg,#60213a,#e43a65);display:grid;place-items:center;flex:none;font-size:22px}.now-meta{min-width:0}.now-meta strong{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now-meta span{font-size:10px;color:var(--muted);display:block;margin-top:5px}.heart{color:#8e8e98;font-size:17px;margin-left:4px}.heart.liked{color:var(--accent)}
+.controls{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}.control-row{display:flex;align-items:center;justify-content:center;gap:18px}.control{font-size:16px;color:#b8b8c1;padding:3px;position:relative}.control:hover,.control.on{color:var(--accent)}.control.big{background:white;color:#16161a;border-radius:50%;width:34px;height:34px;font-size:14px;display:grid;place-items:center}.control.big:hover{transform:scale(1.06);background:#ffe9ed}.time-row{width:100%;display:flex;align-items:center;gap:9px;font-size:9px;color:#898994}.range{appearance:none;height:3px;background:#4b4b55;border-radius:9px;outline:none;cursor:pointer;flex:1;min-width:0}.range::-webkit-slider-thumb{appearance:none;width:9px;height:9px;border-radius:50%;background:#fff}.range::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:#fff}
+.extras{display:flex;justify-content:flex-end;align-items:center;gap:12px}.extras .range{max-width:90px}.queue-btn{font-size:16px;color:#a1a1ab}.queue-btn:hover{color:white}
+.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#292930;border:1px solid #44444d;border-radius:20px;padding:9px 14px;font-size:11px;color:white;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
+@media(max-width:850px){.app{grid-template-columns:76px minmax(0,1fr)}.sidebar{padding:25px 10px}.brand{justify-content:center;padding:0 0 30px}.brand span:last-child,.nav-label,.nav-btn .nav-text,.side-playlist,.sidebar-bottom{display:none}.nav-btn{justify-content:center;padding:12px 4px}.nav-icon{font-size:19px}.album-row{grid-template-columns:repeat(2,minmax(0,1fr))}.player{grid-template-columns:minmax(130px,1fr) minmax(190px,1.3fr);gap:10px;padding:10px 14px}.extras{display:none}}
+@media(max-width:560px){.app{display:block;padding-bottom:150px}.sidebar{display:none}.main{padding:22px 16px}.topbar{margin-bottom:22px}.hero{min-height:220px;padding:23px}.hero:before{right:-70px}.album-row{gap:14px}.player{grid-template-columns:1fr;gap:8px;padding:9px 14px 12px;min-height:136px}.now{justify-content:center}.now-art{width:38px;height:38px}.now-meta{text-align:left}.heart{margin-left:auto}.controls{gap:5px}.control-row{gap:20px}.time-row{max-width:500px}.track{grid-template-columns:24px minmax(0,1fr) 35px 28px;gap:8px}.search{width:58vw}.crumb{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">♫</span><span>NOIR</span></div>
+    <div class="nav-label">Library</div>
+    <button class="nav-btn active" data-view="all"><span class="nav-icon">◫</span><span class="nav-text">Listen Now</span></button>
+    <button class="nav-btn" data-view="favorites"><span class="nav-icon">♡</span><span class="nav-text">Favorites</span></button>
+    <button class="nav-btn" data-view="recent"><span class="nav-icon">◷</span><span class="nav-text">Recently Played</span></button>
+    <div class="nav-label">Your Playlists</div>
+    <div id="playlistLinks"></div>
+    <div class="sidebar-bottom">Your music. Your mood.<br>Made for listening.</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar"><div class="crumb">NOIR <span style="color:#555">/</span> <b id="crumbLabel">Listen Now</b></div><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search songs or artists..." aria-label="Search songs or artists"></label></div>
+    <section class="hero">
+      <div class="hero-copy"><div class="eyebrow">Your personal music space</div><h1>Soundtrack<br>your moment.</h1><p>A carefully picked collection, ready whenever you are.</p><button class="primary" id="playAllBtn">▶ &nbsp; Play all</button></div>
+    </section>
+    <section>
+      <div class="section-head"><div><h2>Made for you</h2><p>Collections from your library</p></div><span class="subtle">CURATED PLAYLISTS</span></div>
+      <div class="album-row" id="albumRow"></div>
+    </section>
+    <section class="track-section">
+      <div class="section-head"><div><h2 id="listTitle">Your playlist</h2><p id="listSubtitle">All tracks · ready to play</p></div><span class="subtle" id="trackCount"></span></div>
+      <div class="track-list" id="trackList"></div>
+    </section>
+  </main>
+</div>
+
+<footer class="player">
+  <div class="now"><div class="now-art" id="nowArt">♫</div><div class="now-meta"><strong id="nowTitle">Choose a track</strong><span id="nowArtist">Your library is waiting</span></div><button class="heart" id="nowLike" title="Add to favorites">♡</button></div>
+  <div class="controls">
+    <div class="control-row">
+      <button class="control" id="shuffleBtn" title="Shuffle">⤨</button>
+      <button class="control" id="prevBtn" title="Previous">◀|</button>
+      <button class="control big" id="playBtn" title="Play">▶</button>
+      <button class="control" id="nextBtn" title="Next">|▶</button>
+      <button class="control" id="repeatBtn" title="Repeat">↻</button>
+    </div>
+    <div class="time-row"><span id="currentTime">0:00</span><input class="range" id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="totalTime">0:00</span></div>
+  </div>
+  <div class="extras"><button class="queue-btn" id="queueBtn" title="Show playlist">☷</button><span style="color:#999">◖</span><input class="range" id="volumeBar" type="range" min="0" max="1" step=".01" value=".8" aria-label="Volume"><button class="queue-btn" id="muteBtn" title="Mute">♫</button></div>
+</footer>
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+
+<script>
+/*
+  ADD YOUR MUSIC HERE:
+  Replace each url with a direct audio-file URL (MP3, M4A, AAC, OGG, WAV).
+  The URL must point to the audio file itself, not a webpage or a YouTube/Spotify page.
+*/
+const PLAYLISTS = [
+  {
+  id: "the-weeknd",
+  name: "The Weeknd",
+  description: "The Weeknd collection",
+  tracks: [
+    {
+      title: "D.D. (Album Version)",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1.%20The%20Weeknd%20-%20D.D.%20%28Album%20Version%29%20%28320%29.mp3"
+    },
+    {
+      title: "Earned It (Fifty Shades Of Grey)",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1.%20The%20Weeknd%20-%20Earned%20It%20%28Fifty%20Shades%20Of%20Grey%29%20%28From%20The.mp3"
+    },
+    {
+      title: "Starboy",
+      artist: "The Weeknd, Daft Punk",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1.%20The%20Weeknd%2C%20Daft%20Punk%20-%20Starboy%20%28320%29.mp3"
+    },
+    {
+      title: "Pray For Me",
+      artist: "The Weeknd, Kendrick Lamar",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1.%20The%20Weeknd%2C%20Kendrick%20Lamar%20-%20Pray%20For%20Me%20%28320%29.mp3"
+    },
+    {
+      title: "Some Way",
+      artist: "NAV, The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/10.%20NAV%2C%20The%20Weeknd%20-%20Some%20Way%20%28320%29.mp3"
+    },
+    {
+      title: "In The Night",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/10.%20The%20Weeknd%20-%20In%20The%20Night%20%28320%29.mp3"
+    },
+    {
+      title: "In Your Eyes",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/10.%20The%20Weeknd%20-%20In%20Your%20Eyes%20%28320%29.mp3"
+    },
+    {
+      title: "Six Feet Under",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/10.%20The%20Weeknd%20-%20Six%20Feet%20Under%20%28320%29.mp3"
+    },
+    {
+      title: "Save Your Tears",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/11.%20The%20Weeknd%20-%20Save%20Your%20Tears%20%28320%29.mp3"
+    },
+    {
+      title: "A Lonely Night",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/12.%20The%20Weeknd%20-%20A%20Lonely%20Night%20%28320%29.mp3"
+    },
+    {
+      title: "Dark Times",
+      artist: "The Weeknd, Ed Sheeran",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/12.%20The%20Weeknd%2C%20Ed%20Sheeran%20-%20Dark%20Times%20%28320%29.mp3"
+    },
+    {
+      title: "After Hours",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/13.%20The%20Weeknd%20-%20After%20Hours%20%28320%29.mp3"
+    },
+    {
+      title: "Attention",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/13.%20The%20Weeknd%20-%20Attention%20%28320%29.mp3"
+    },
+    {
+      title: "Nothing Compares",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/15.%20The%20Weeknd%20-%20Nothing%20Compares%20%28320%29.mp3"
+    },
+    {
+      title: "Nothing Without You",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/15.%20The%20Weeknd%20-%20Nothing%20Without%20You%20%28320%29.mp3"
+    },
+    {
+      title: "Missed You",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/16.%20The%20Weeknd%20-%20Missed%20You%20%28320%29.mp3"
+    },
+    {
+      title: "Die For You",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/17.%20The%20Weeknd%20-%20Die%20For%20You%20%28320%29.mp3"
+    },
+    {
+      title: "Final Lullaby",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/17.%20The%20Weeknd%20-%20Final%20Lullaby%20%28320%29.mp3"
+    },
+    {
+      title: "I Feel It Coming",
+      artist: "The Weeknd, Daft Punk",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/18.%20The%20Weeknd%2C%20Daft%20Punk%20-%20I%20Feel%20It%20Coming%20%28320%29.mp3"
+    },
+    {
+      title: "Reminder Remix",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1_The_Weeknd%2C_A%24AP_Rocky%2C_Young_Thug_Reminder_Remix_32.mp3"
+    },
+    {
+      title: "Party Monster",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/2.%20The%20Weeknd%20-%20Party%20Monster%20%28320%29.mp3"
+    },
+    {
+      title: "Try Me",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/2.%20The%20Weeknd%20-%20Try%20Me%20%28320%29.mp3"
+    },
+    {
+      title: "Might Not",
+      artist: "Belly, The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/3.%20Belly%2C%20The%20Weeknd%20-%20Might%20Not%20%28320%29.mp3"
+    },
+    {
+      title: "Lost in the Fire",
+      artist: "Gesaffelstein, The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/3.%20Gesaffelstein%2C%20The%20Weeknd%20-%20Lost%20in%20the%20Fire%20%28320%29.mp3"
+    },
+    {
+      title: "False Alarm",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/3.%20The%20Weeknd%20-%20False%20Alarm%20%28320%29.mp3"
+    },
+    {
+      title: "House Of Balloons Glass Table Girls",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/3.%20The%20Weeknd%20-%20House%20Of%20Balloons%20%20Glass%20Table%20Girls%20%28320%29.mp3"
+    },
+    {
+      title: "Tell Your Friends",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/3.%20The%20Weeknd%20-%20Tell%20Your%20Friends%20%28320%29.mp3"
+    },
+    {
+      title: "Wasted Times",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/3.%20The%20Weeknd%20-%20Wasted%20Times%20%28320%29.mp3"
+    },
+    {
+      title: "Crew Love",
+      artist: "Drake, The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/4.%20Drake%2C%20The%20Weeknd%20-%20Crew%20Love%20%28320%29.mp3"
+    },
+    {
+      title: "Often",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/4.%20The%20Weeknd%20-%20Often%20%28320%29.mp3"
+    },
+    {
+      title: "Reminder",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/4.%20The%20Weeknd%20-%20Reminder%20%28320%29.mp3"
+    },
+    {
+      title: "The Morning (Album Version Explicit)",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/4.%20The%20Weeknd%20-%20The%20Morning%20%28Album%20Version%20Explicit%29%20%28320%29.mp3"
+    },
+    {
+      title: "I Was Never There",
+      artist: "The Weeknd, Gesaffelstein",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/4.%20The%20Weeknd%2C%20Gesaffelstein%20-%20I%20Was%20Never%20There%20%28320%29.mp3"
+    },
+    {
+      title: "Rockin",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/5.%20The%20Weeknd%20-%20Rockin%20%20%28320%29.mp3"
+    },
+    {
+      title: "The Hills",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/5.%20The%20Weeknd%20-%20The%20Hills%20%28320%29.mp3"
+    },
+    {
+      title: "Wicked Games",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/5.%20The%20Weeknd%20-%20Wicked%20Games%20%28320%29.mp3"
+    },
+    {
+      title: "Hurt You",
+      artist: "The Weeknd, Gesaffelstein",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/5.%20The%20Weeknd%2C%20Gesaffelstein%20-%20Hurt%20You%20%28320%29.mp3"
+    },
+    {
+      title: "Acquainted",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/6.%20The%20Weeknd%20-%20Acquainted%20%28320%29.mp3"
+    },
+    {
+      title: "Privilege",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/6.%20The%20Weeknd%20-%20Privilege%20%28320%29.mp3"
+    },
+    {
+      title: "Secrets",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/6.%20The%20Weeknd%20-%20Secrets%20%28320%29.mp3"
+    },
+    {
+      title: "Can t Feel My Face",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/7.%20The%20Weeknd%20-%20Can%20t%20Feel%20My%20Face%20%28320%29.mp3"
+    },
+    {
+      title: "Heartless",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/7.%20The%20Weeknd%20-%20Heartless%20%28320%29.mp3"
+    },
+    {
+      title: "True Colors",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/7.%20The%20Weeknd%20-%20True%20Colors%20%28320%29.mp3"
+    },
+    {
+      title: "Shameless",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/8.%20The%20Weeknd%20-%20Shameless%20%28320%29.mp3"
+    },
+    {
+      title: "Love Me Harder",
+      artist: "Ariana Grande, The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/9.%20Ariana%20Grande%2C%20The%20Weeknd%20-%20Love%20Me%20Harder%20%28320%29.mp3"
+    },
+    {
+      title: "Blinding Lights",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/9.%20The%20Weeknd%20-%20Blinding%20Lights%20%28320%29.mp3"
+    },
+    {
+      title: "Sidewalks",
+      artist: "The Weeknd, Kendrick Lamar",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/9.%20The%20Weeknd%2C%20Kendrick%20Lamar%20-%20Sidewalks%20%28320%29.mp3"
+    },
+    {
+      title: "Call Out My Name",
+      artist: "The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1.%20The%20Weeknd%20-%20Call%20Out%20My%20Name%20%28320%29.mp3"
+    },
+    {
+      title: "Power is Power",
+      artist: "SZA, The Weeknd, Travis Scott",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1.%20SZA%2C%20The%20Weeknd%2C%20Travis%20Scott%20-%20Power%20is%20Power%20%28320%29.mp3"
+    },
+    {
+      title: "Hawái (Remix)",
+      artist: "Maluma, The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1.%20Maluma%2C%20The%20Weeknd%20-%20Haw%C3%A1i%20%28Remix%29%20%28320%29.mp3"
+    },
+    {
+      title: "Over Now",
+      artist: "Calvin Harris, The Weeknd",
+      album: "This Is The Weeknd",
+      url: "https://behmelody.musitraf.ir/1400/Tir/This%20Is%20The%20Weeknd/1.%20Calvin%20Harris%2C%20The%20Weeknd%20-%20Over%20Now%20%28320%29.mp3"
+    }
+  ]
+}
+];
+
+// Player state
+const audio = document.getElementById("audio");
+const $ = id => document.getElementById(id);
+let currentPlaylist = PLAYLISTS[0].id;
+let visibleTracks = [];
+let currentTrack = null;
+let currentIndex = -1;
+let isShuffle = false;
+let repeatMode = 0; // 0 off, 1 repeat playlist, 2 repeat one
+let history = [];
+let historyIndex = -1;
+let favorites = new Set(JSON.parse(localStorage.getItem("noir-favorites") || "[]"));
+let searchTerm = "";
+let isSeeking = false;
+
+const allTracks = () => PLAYLISTS.flatMap(p => p.tracks.map((t, i) => ({...t, playlistId:p.id, playlistName:p.name, originalIndex:i})));
+const findTrack = (track) => allTracks().find(t => t.url === track.url);
+const fmt = s => { if (!Number.isFinite(s)) return "0:00"; const m=Math.floor(s/60), sec=Math.floor(s%60); return `${m}:${String(sec).padStart(2,"0")}`; };
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),1900);}
+function saveFavorites(){localStorage.setItem("noir-favorites",JSON.stringify([...favorites]));}
+function getPlaylist(){return PLAYLISTS.find(p=>p.id===currentPlaylist)||PLAYLISTS[0];}
+function tracksForView(){
+  let list;
+  const view=document.querySelector(".nav-btn.active")?.dataset.view||"all";
+  if(view==="favorites") list=allTracks().filter(t=>favorites.has(t.url));
+  else if(view==="recent") list=history.slice().reverse().map(h=>findTrack(h)).filter(Boolean);
+  else if(view==="all") list=getPlaylist().tracks.map(t=>({...t,playlistId:getPlaylist().id,playlistName:getPlaylist().name}));
+  else list=getPlaylist().tracks.map(t=>({...t,playlistId:getPlaylist().id,playlistName:getPlaylist().name}));
+  if(searchTerm) list=list.filter(t=>(t.title+" "+t.artist+" "+t.album).toLowerCase().includes(searchTerm));
+  return list;
+}
+function renderPlaylists(){
+  $("playlistLinks").innerHTML=PLAYLISTS.map(p=>`<div class="side-playlist" data-playlist="${p.id}"><span class="playlist-dot"></span>${escapeHTML(p.name)}</div>`).join("");
+  $("playlistLinks").querySelectorAll("[data-playlist]").forEach(el=>el.addEventListener("click",()=>selectPlaylist(el.dataset.playlist)));
+  $("albumRow").innerHTML=PLAYLISTS.map((p,i)=>`<div class="album" data-album="${p.id}"><div class="cover c${i+1}"><span class="cover-glyph">${["◉","☾","✳","✦"][i%4]}</span></div><h3>${escapeHTML(p.name)}</h3><p>${p.tracks.length} songs · ${escapeHTML(p.description)}</p></div>`).join("");
+  $("albumRow").querySelectorAll("[data-album]").forEach(el=>el.addEventListener("click",()=>selectPlaylist(el.dataset.album)));
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+  visibleTracks=tracksForView();
+  const view=document.querySelector(".nav-btn.active")?.dataset.view||"all";
+  const labels={all:getPlaylist().name,favorites:"Favorites",recent:"Recently Played"};
+  $("crumbLabel").textContent=labels[view];
+  $("listTitle").textContent=view==="all"?getPlaylist().name:labels[view];
+  $("listSubtitle").textContent=view==="favorites"?"Your saved tracks":view==="recent"?"Your listening history":"Select a track to start listening";
+  $("trackCount").textContent=`${visibleTracks.length} TRACK${visibleTracks.length===1?"":"S"}`;
+  if(!visibleTracks.length){$("trackList").innerHTML='<div class="empty">No tracks here yet. Add songs in the PLAYLISTS section of the code.</div>';return;}
+  $("trackList").innerHTML=visibleTracks.map((t,i)=>`<div class="track ${currentTrack?.url===t.url?"playing":""}" data-index="${i}">
+    <div class="track-num">${currentTrack?.url===t.url&& !audio.paused?"♫":String(i+1).padStart(2,"0")}</div>
+    <div class="track-info"><div class="track-title">${escapeHTML(t.title)}</div><div class="track-artist">${escapeHTML(t.artist)} · ${escapeHTML(t.album||t.playlistName||"")}</div></div>
+    <div class="track-duration">${escapeHTML(t.duration||"—")}</div>
+    <div class="track-actions"><button class="mini-btn ${favorites.has(t.url)?"liked":""}" data-like="${i}" title="Favorite">${favorites.has(t.url)?"♥":"♡"}</button></div>
+  </div>`).join("");
+  $("trackList").querySelectorAll(".track").forEach(el=>el.addEventListener("click",e=>{if(e.target.closest("[data-like]"))return;playTrack(visibleTracks[Number(el.dataset.index)]);}));
+  $("trackList").querySelectorAll("[data-like]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();toggleFavorite(visibleTracks[Number(el.dataset.like)]);}));
+}
+function selectPlaylist(id){
+  currentPlaylist=id;document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="all"));
+  render();toast(`${getPlaylist().name} selected`);
+}
+function setActiveNav(view){
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+  render();
+}
+function toggleFavorite(track){
+  if(favorites.has(track.url))favorites.delete(track.url);else favorites.add(track.url);
+  saveFavorites();render();updateNowLike();
+}
+function updateNowLike(){$("nowLike").classList.toggle("liked",!!currentTrack&&favorites.has(currentTrack.url));$("nowLike").textContent=currentTrack&&favorites.has(currentTrack.url)?"♥":"♡";}
+function playTrack(track,addHistory=true){
+  if(!track?.url){toast("This track has no audio URL");return;}
+  currentTrack=track;
+  if(addHistory){history.push(track);if(history.length>100)history.shift();historyIndex=history.length-1;}
+  audio.src=track.url;audio.load();
+  audio.play().then(()=>{$("playBtn").textContent="Ⅱ";$("nowTitle").textContent=track.title;$("nowArtist").textContent=track.artist;$("nowArt").textContent="♫";updateNowLike();render();}).catch(err=>{ $("playBtn").textContent="▶";toast("Could not play this URL. Check the audio link."); console.warn("Audio playback failed:",err);$("nowTitle").textContent=track.title;$("nowArtist").textContent=track.artist;updateNowLike();render();});
+}
+function playPause(){if(!currentTrack){const first=tracksForView()[0]||allTracks()[0];if(first)playTrack(first);return;}if(audio.paused){audio.play().then(()=>$("playBtn").textContent="Ⅱ").catch(()=>toast("Playback failed"));}else{audio.pause();$("playBtn").textContent="▶";}}
+function nextTrack(){
+  const pool=tracksForView().length?tracksForView():allTracks();if(!pool.length)return;
+  if(repeatMode===2&&currentTrack){audio.currentTime=0;audio.play();return;}
+  let next;
+  if(isShuffle){const choices=pool.filter(t=>t.url!==currentTrack?.url);next=choices[Math.floor(Math.random()*choices.length)]||pool[0];}
+  else {let idx=pool.findIndex(t=>t.url===currentTrack?.url);if(idx<0)idx=-1;if(idx+1>=pool.length){if(repeatMode!==1){audio.pause();$("playBtn").textContent="▶";return;}idx=-1;}next=pool[idx+1];}
+  if(next)playTrack(next);
+}
+function prevTrack(){if(audio.currentTime>3){audio.currentTime=0;return;}if(history.length>1&&historyIndex>0){historyIndex--;playTrack(history[historyIndex],false);return;}const pool=tracksForView();let i=pool.findIndex(t=>t.url===currentTrack?.url);playTrack(pool[(i-1+pool.length)%pool.length]||pool[0]);}
+function updateProgress(){if(!isSeeking){const duration=audio.duration||0;$("seekBar").value=duration?audio.currentTime/duration*1000:0;}$("currentTime").textContent=fmt(audio.currentTime);$("totalTime").textContent=fmt(audio.duration);}
+$("playBtn").addEventListener("click",playPause);
+$("nextBtn").addEventListener("click",nextTrack);$("prevBtn").addEventListener("click",prevTrack);
+$("shuffleBtn").addEventListener("click",()=>{isShuffle=!isShuffle;$("shuffleBtn").classList.toggle("on",isShuffle);toast(isShuffle?"Shuffle on":"Shuffle off");});
+$("repeatBtn").addEventListener("click",()=>{repeatMode=(repeatMode+1)%3;$("repeatBtn").classList.toggle("on",repeatMode!==0);$("repeatBtn").textContent=repeatMode===2?"↻¹":"↻";toast(["Repeat off","Repeat playlist","Repeat one"][repeatMode]);});
+$("seekBar").addEventListener("input",()=>{isSeeking=true;if(audio.duration)$("currentTime").textContent=fmt(Number($("seekBar").value)/1000*audio.duration);});
+$("seekBar").addEventListener("change",()=>{if(audio.duration)audio.currentTime=Number($("seekBar").value)/1000*audio.duration;isSeeking=false;});
+$("volumeBar").addEventListener("input",()=>{audio.volume=Number($("volumeBar").value);audio.muted=false;$("muteBtn").textContent=audio.volume===0?"♩":"♫";});
+$("muteBtn").addEventListener("click",()=>{audio.muted=!audio.muted;$("muteBtn").textContent=audio.muted?"♩":"♫";});
+$("nowLike").addEventListener("click",()=>{if(currentTrack)toggleFavorite(currentTrack);});
+$("playAllBtn").addEventListener("click",()=>{const t=tracksForView();if(t[0])playTrack(t[0]);});
+$("queueBtn").addEventListener("click",()=>{setActiveNav("all");toast(`${getPlaylist().name} · ${getPlaylist().tracks.length} tracks`);});
+$("searchInput").addEventListener("input",e=>{searchTerm=e.target.value.trim().toLowerCase();render();});
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>setActiveNav(b.dataset.view)));
+audio.addEventListener("timeupdate",updateProgress);audio.addEventListener("loadedmetadata",updateProgress);
+audio.addEventListener("play",()=>{$("playBtn").textContent="Ⅱ";render();});
+audio.addEventListener("pause",()=>{$("playBtn").textContent="▶";render();});
+audio.addEventListener("ended",nextTrack);
+audio.addEventListener("error",()=>{if(currentTrack)toast("Audio source unavailable — check the URL or host permissions.");});
+document.addEventListener("keydown",e=>{
+  if(["INPUT","TEXTAREA"].includes(document.activeElement.tagName))return;
+  if(e.code==="Space"){e.preventDefault();playPause();}
+  if(e.code==="ArrowRight"&&audio.duration)audio.currentTime=Math.min(audio.duration,audio.currentTime+5);
+  if(e.code==="ArrowLeft"&&audio.duration)audio.currentTime=Math.max(0,audio.currentTime-5);
+  if(e.code==="ArrowUp"){audio.volume=Math.min(1,audio.volume+.05);$("volumeBar").value=audio.volume;}
+  if(e.code==="ArrowDown"){audio.volume=Math.max(0,audio.volume-.05);$("volumeBar").value=audio.volume;}
+});
+audio.volume=.8;
+renderPlaylists();render();
+</script>
+</body>
+</html>
