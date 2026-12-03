@@ -34,6 +34,128 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;border:0;backgroun
 .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#292930;border:1px solid #44444d;border-radius:20px;padding:9px 14px;font-size:11px;color:white;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
 @media(max-width:850px){.app{grid-template-columns:76px minmax(0,1fr)}.sidebar{padding:25px 10px}.brand{justify-content:center;padding:0 0 30px}.brand span:last-child,.nav-label,.nav-btn .nav-text,.side-playlist,.sidebar-bottom{display:none}.nav-btn{justify-content:center;padding:12px 4px}.nav-icon{font-size:19px}.album-row{grid-template-columns:repeat(2,minmax(0,1fr))}.player{grid-template-columns:minmax(130px,1fr) minmax(190px,1.3fr);gap:10px;padding:10px 14px}.extras{display:none}}
 @media(max-width:560px){.app{display:block;padding-bottom:150px}.sidebar{display:none}.main{padding:22px 16px}.topbar{margin-bottom:22px}.hero{min-height:220px;padding:23px}.hero:before{right:-70px}.album-row{gap:14px}.player{grid-template-columns:1fr;gap:8px;padding:9px 14px 12px;min-height:136px}.now{justify-content:center}.now-art{width:38px;height:38px}.now-meta{text-align:left}.heart{margin-left:auto}.controls{gap:5px}.control-row{gap:20px}.time-row{max-width:500px}.track{grid-template-columns:24px minmax(0,1fr) 35px 28px;gap:8px}.search{width:58vw}.crumb{font-size:10px}}
+/* LYRICS VIEW */
+.lyrics-view{
+  position:fixed;
+  inset:0;
+  z-index:30;
+  background:rgba(10,10,14,.98);
+  display:none;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  padding:35px;
+  gap:45px;
+  overflow:auto;
+}
+.lyrics-view.open{display:grid}
+.lyrics-left{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+}
+.lyrics-cover{
+  width:min(340px,75%);
+  aspect-ratio:1;
+  border-radius:20px;
+  background:linear-gradient(135deg,#60213a,#e43a65);
+  overflow:hidden;
+  box-shadow:0 20px 70px #0009;
+  display:grid;
+  place-items:center;
+  font-size:70px;
+}
+.lyrics-cover img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.lyrics-title{
+  font-size:25px;
+  font-weight:800;
+  margin:25px 0 7px;
+  text-align:center;
+}
+.lyrics-artist{
+  color:var(--muted);
+  font-size:13px;
+}
+.lyrics-controls{
+  display:flex;
+  align-items:center;
+  gap:30px;
+  margin-top:28px;
+}
+.lyrics-controls button{
+  font-size:22px;
+  color:#ddd;
+}
+.lyrics-controls .lyrics-play{
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  background:white;
+  color:#111;
+  font-size:20px;
+}
+.lyrics-progress{
+  width:min(400px,90%);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:20px;
+  font-size:10px;
+  color:var(--muted);
+}
+.lyrics-progress input{width:100%}
+.lyrics-right{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  padding:15px 25px;
+  border-left:1px solid var(--line);
+}
+.lyrics-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:25px;
+}
+.lyrics-header h2{font-size:19px}
+.lyrics-close{
+  font-size:25px;
+  color:#aaa;
+}
+.lyrics-content{
+  overflow-y:auto;
+  white-space:pre-line;
+  line-height:2.2;
+  font-size:18px;
+  color:#aaa;
+  padding:10px 0 50px;
+}
+.lyrics-content .active-line{color:white}
+.lyrics-empty{
+  color:var(--muted);
+  line-height:2;
+  font-size:14px;
+}
+.now{cursor:pointer}
+@media(max-width:700px){
+  .lyrics-view{
+    grid-template-columns:1fr;
+    padding:25px 18px 150px;
+    gap:25px;
+  }
+  .lyrics-cover{width:min(250px,70%)}
+  .lyrics-title{font-size:20px}
+  .lyrics-right{
+    border-left:0;
+    border-top:1px solid var(--line);
+    padding:20px 5px;
+  }
+  .lyrics-content{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -79,6 +201,52 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;border:0;backgroun
   </div>
   <div class="extras"><button class="queue-btn" id="queueBtn" title="Show playlist">☷</button><span style="color:#999">◖</span><input class="range" id="volumeBar" type="range" min="0" max="1" step=".01" value=".8" aria-label="Volume"><button class="queue-btn" id="muteBtn" title="Mute">♫</button></div>
 </footer>
+<section class="lyrics-view" id="lyricsView">
+
+  <div class="lyrics-left">
+
+    <div class="lyrics-cover" id="lyricsCover">
+      ♫
+    </div>
+
+    <div class="lyrics-title" id="lyricsTitle">
+      Choose a track
+    </div>
+
+    <div class="lyrics-artist" id="lyricsArtist">
+      Artist
+    </div>
+
+    <div class="lyrics-controls">
+      <button onclick="prevTrack()">◀|</button>
+      <button class="lyrics-play" id="lyricsPlayBtn"
+        onclick="playPause()">▶</button>
+      <button onclick="nextTrack()">|▶</button>
+    </div>
+
+    <div class="lyrics-progress">
+      <span id="lyricsCurrentTime">0:00</span>
+      <input class="range" id="lyricsSeekBar"
+        type="range" min="0" max="1000" value="0">
+      <span id="lyricsTotalTime">0:00</span>
+    </div>
+
+  </div>
+
+  <div class="lyrics-right">
+
+    <div class="lyrics-header">
+      <h2>LYRICS</h2>
+      <button class="lyrics-close" id="closeLyrics">×</button>
+    </div>
+
+    <div class="lyrics-content" id="lyricsContent">
+      Select a track to view its lyrics.
+    </div>
+
+  </div>
+
+</section>  
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
 
@@ -435,6 +603,82 @@ function tracksForView(){
   if(searchTerm) list=list.filter(t=>(t.title+" "+t.artist+" "+t.album).toLowerCase().includes(searchTerm));
   return list;
 }
+  function openLyricsView(){
+  if(!currentTrack){
+    toast("Choose a track first");
+    return;
+  }
+
+  $("lyricsView").classList.add("open");
+  updateLyricsView();
+}
+
+function closeLyricsView(){
+  $("lyricsView").classList.remove("open");
+}
+$("closeLyrics").addEventListener("click",closeLyricsView);
+
+$("lyricsView").addEventListener("click",e=>{
+  if(e.target.id==="lyricsView")closeLyricsView();
+});
+
+$("nowArt").addEventListener("click",openLyricsView);
+$("nowTitle").addEventListener("click",openLyricsView);
+
+$("lyricsSeekBar").addEventListener("input",()=>{
+  if(audio.duration){
+    audio.currentTime=
+      Number($("lyricsSeekBar").value)/1000*audio.duration;
+  }
+});
+
+audio.addEventListener("timeupdate",()=>{
+  updateLyricsProgress();
+});
+
+audio.addEventListener("play",()=>{
+  if($("lyricsView").classList.contains("open")){
+    updateLyricsView();
+  }
+});
+
+audio.addEventListener("pause",()=>{
+  if($("lyricsView").classList.contains("open")){
+    updateLyricsView();
+  }
+});
+function updateLyricsView(){
+  if(!currentTrack)return;
+
+  $("lyricsTitle").textContent=currentTrack.title;
+  $("lyricsArtist").textContent=currentTrack.artist;
+
+  const cover=$("lyricsCover");
+
+  if(currentTrack.cover){
+    cover.innerHTML=`<img src="${escapeHTML(currentTrack.cover)}" alt="Album cover">`;
+  }else{
+    cover.textContent="♫";
+  }
+
+  $("lyricsContent").textContent=
+    currentTrack.lyrics || "Lyrics are not available for this track.";
+
+  $("lyricsPlayBtn").textContent=audio.paused?"▶":"Ⅱ";
+  updateLyricsProgress();
+}
+
+function updateLyricsProgress(){
+  const duration=audio.duration||0;
+
+  $("lyricsSeekBar").value=
+    duration ? audio.currentTime/duration*1000 : 0;
+
+  $("lyricsCurrentTime").textContent=fmt(audio.currentTime);
+  $("lyricsTotalTime").textContent=fmt(duration);
+
+  $("lyricsPlayBtn").textContent=audio.paused?"▶":"Ⅱ";
+}
 function renderPlaylists(){
   $("playlistLinks").innerHTML=PLAYLISTS.map(p=>`<div class="side-playlist" data-playlist="${p.id}"><span class="playlist-dot"></span>${escapeHTML(p.name)}</div>`).join("");
   $("playlistLinks").querySelectorAll("[data-playlist]").forEach(el=>el.addEventListener("click",()=>selectPlaylist(el.dataset.playlist)));
@@ -457,7 +701,13 @@ function render(){
     <div class="track-duration">${escapeHTML(t.duration||"—")}</div>
     <div class="track-actions"><button class="mini-btn ${favorites.has(t.url)?"liked":""}" data-like="${i}" title="Favorite">${favorites.has(t.url)?"♥":"♡"}</button></div>
   </div>`).join("");
-  $("trackList").querySelectorAll(".track").forEach(el=>el.addEventListener("click",e=>{if(e.target.closest("[data-like]"))return;playTrack(visibleTracks[Number(el.dataset.index)]);}));
+  $("trackList").querySelectorAll(".track").forEach(el=>el.addEventListener("click",e=>{if(e.target.closest("[data-like]"))return;const selectedTrack=visibleTracks[Number(el.dataset.index)];
+
+if(currentTrack?.url===selectedTrack.url){
+  openLyricsView();
+}else{
+  playTrack(selectedTrack);
+}}));
   $("trackList").querySelectorAll("[data-like]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();toggleFavorite(visibleTracks[Number(el.dataset.like)]);}));
 }
 function selectPlaylist(id){
